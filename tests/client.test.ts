@@ -17,7 +17,7 @@ import type { UsageCounters } from '../src/usage-types.ts'
 // through so the snapshot shows the badge's own tree; the primitives' own DOM
 // is the host's business. Type-only exports (StateDotState, TagTone) need no
 // stub.
-vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => {
+vi.mock('@deepseek-ai/dsh-client-ui-primitives/client', () => {
   const passthrough = () => function Primitive({ children }: { children?: unknown }) {
     return children ?? null
   }
@@ -28,7 +28,6 @@ vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => {
     StateDot: passthrough(),
     Switch: passthrough(),
     Tag: passthrough(),
-    useAnchoredPosition: () => ({ top: 0, left: 0 }),
     useDismissOnOutsidePointer: () => undefined,
   }
 })

@@ -1,12 +1,11 @@
 /**
- * Re-measure that `src/` still compiles against EVERY supported dsh-llm line.
+ * Re-measure that `src/` still compiles against EVERY dsh-llm line declared in
+ * this package's `peerDependencies`.
  *
- * Why this exists: the plugin claims two release lines in its peer range
- * (`^0.1.5-rc.1 || ^0.2.0-rc.1`), and only ONE of them can be installed in
- * `node_modules` at a time. A claim like that rots silently — when 0.2.0 moved
- * the tool result from a `tool-result` content block to a `tool`-role message,
- * `pnpm run typecheck` stayed green purely because the checkout still held
- * 0.1.5.
+ * This DSH 0.3 compatibility branch declares `^0.3.0-rc.4`. The gate also works
+ * for a multi-line range: only one dsh-llm version can be installed in
+ * `node_modules` at a time, so every extra claimed line has to be measured
+ * explicitly instead of trusting the checkout's installed copy.
  *
  * `tests/dsh-view.test.ts` pins the RUNTIME half of the contract (both message
  * shapes are projected on every test run). This script pins the TYPE half: for
@@ -20,7 +19,7 @@
  * tools.
  *
  *   pnpm run verify:dsh-llm-compat
- *   pnpm run verify:dsh-llm-compat -- --versions 0.1.5-rc.2,0.2.0-rc.1
+ *   pnpm run verify:dsh-llm-compat -- --versions 0.3.0-rc.4
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

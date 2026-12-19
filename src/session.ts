@@ -1056,7 +1056,7 @@ export class AgySessionManager {
       throw new AgyAuthError('transport', 'proxy_unreachable')
     }
     // Every account failed for a non-proxy reason: surface the real cause rather
-    // than `undefined`, which the adapter would report as NO_CREDENTIAL
+    // than `undefined`, which the adapter would report as MISSING_CREDENTIAL
     // ("no account configured") — misleading, and wrong for a transient blip.
     if (lastTransportError !== undefined) throw lastTransportError
     return undefined

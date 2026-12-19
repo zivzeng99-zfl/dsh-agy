@@ -9,18 +9,16 @@ const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.
 describe('dsh-agy client package contract', () => {
   it('declares the Settings client module', () => {
     expect(manifest.exports?.['./client']?.default).toBe('./lib/client.js')
-    // The section needs the runtime (ClientContext), the settings domain (the
-    // `settings.section` slot type), and the slot registry it registers into.
+    // DSH 0.3 removed the client-runtime package: client plugins use Cordis's
+    // own Context and wait on the individual client-service packages they use.
+    // The slot declarations themselves still arrive lazily through slots.inject.
     expect(manifest.dsh?.client).toEqual({
       platform: 'web',
       inject: [
-        '@deepseek-ai/dsh-client-runtime',
-        '@deepseek-ai/dsh-client-ui-settings',
-        '@deepseek-ai/dsh-client-ui-slots',
+        '@deepseek-ai/dsh-client-connection',
+        '@deepseek-ai/dsh-client-locale',
+        '@deepseek-ai/dsh-client-ui-renderer',
       ],
-      // The host shares ui-primitives into the frozen module table, so the
-      // bundle must request it rather than inline a second copy.
-      external: ['@deepseek-ai/dsh-client-ui-primitives'],
     })
   })
 

@@ -14,10 +14,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-client-connection/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
+import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   Button,
   Input,
@@ -25,8 +28,8 @@ import {
   StateDot,
   Switch,
   Tag,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { StateDotState, TagTone } from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { StateDotState, TagTone } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { aliasVar, installAgyStyles } from './styles.ts'
 import { en, zh, type AgyLocaleKey } from './locales.ts'
 import { h } from './element.ts'
@@ -37,29 +40,10 @@ import { CLAUDE_BUDGET_MAX, CLAUDE_BUDGET_MIN, THINKING_BUDGET_MAX, THINKING_BUD
 import { MULTIMODAL_DEFAULT_MB, MULTIMODAL_MAX_MB, MULTIMODAL_MIN_MB } from '../multimodal-types.ts'
 import type { UsageCounters } from '../usage-types.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Copy owned by the Antigravity Settings section. */
     agy: AgyLocaleKey
-  }
-
-  /**
-   * The Session header's action row.
-   *
-   * The face is OWNED by `@deepseek-ai/dsh-client-ui-conversation`, which this
-   * package deliberately does not depend on: that UI package brings its own
-   * app-shell peer set, and a plugin registering ONE slot should not install a
-   * shell to name it. The entry below mirrors that package's declaration (a
-   * list-ordered slot scoped to a Session, whose owner face is empty because
-   * header actions read the standard session kit) — the same declaration-merging
-   * idiom already used for `LocaleNamespaceMap` above.
-   */
-  interface SlotMap {
-    'conversation.session.header.actions': {
-      kind: 'list'
-      scope: 'session'
-      owner: Record<string, never>
-    }
   }
 }
 

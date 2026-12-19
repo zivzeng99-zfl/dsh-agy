@@ -2303,7 +2303,11 @@ describe('AgyAdapter', () => {
     })
     await expect(async () => {
       for await (const _ of adapter.stream(generateOptions())) void _
-    }).rejects.toThrow(/dsh-agy login/)
+    }).rejects.toMatchObject({
+      name: 'LlmError',
+      code: 'MISSING_CREDENTIAL',
+      message: expect.stringMatching(/dsh-agy login/),
+    })
   })
 
   it('routes the generation stream through the account proxy', async () => {
@@ -2381,7 +2385,7 @@ describe('AgyAdapter', () => {
     })
     await expect(async () => {
       for await (const _ of adapter.stream(generateOptions())) void _
-    }).rejects.toMatchObject({ code: 'UPSTREAM' })
+    }).rejects.toMatchObject({ name: 'LlmError', code: 'UPSTREAM' })
     expect(failures).toEqual(['network-error'])
   })
 

@@ -6,6 +6,13 @@
 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 提供 Google Antigravity (agy) 接入：
 OAuth 认证、多账号池 + 自动 429 轮换、设备指纹伪装，以及 CLI 与 Web 双管理入口。
 
+> **DSH 0.3 兼容构建 —— `0.4.6-compat.1`。** 本分支把上游 `main`（`5a03ffb`）适配到 **DSH 0.3.0-rc.4**：
+> `engines.dsh` 与 `@deepseek-ai/dsh-llm` peer 范围均声明 `^0.3.0-rc.4`。移除了已下线的
+> `dsh-client-runtime` 接入，改用 Cordis `Context` 和当前客户端服务包；UI primitives 改从
+> `/client` 入口加载；DSH 0.3 移除的 `useAnchoredPosition` 改由插件本地实现；错误码使用
+> DSH 0.3 的 LLM 错误词汇。**本兼容分支不再声明支持 DSH 0.1.x / 0.2.x**，这些版本请继续用
+> 上游 `0.4.6`。独立 CLI 不变；DSH 0.3 请安装本分支打好的预构建 tarball（见下）。
+
 > English: [README.md](../README.md)
 
 
@@ -41,9 +48,9 @@ DSH 设置内的 Antigravity 分区。账号邮箱与项目名已打码。
 适用于使用 DeepSeek Harness 桌面/浏览器工作台的用户：
 
 ```sh
-# 1. 向 DSH web profile 添加插件（支持 dsh 命令行，若未全局安装可用 pnpx/npx）
-dsh plugin --profile web add dsh-agy
-# 或：npx @deepseek-ai/dsh plugin --profile web add dsh-agy
+# 1. 向 DSH web profile 安装本分支打好的兼容 tarball
+#    包内已含 lib/，安装时无需再执行构建脚本
+dsh plugin --profile web add /absolute/path/to/dsh-agy-0.4.6-compat.1.tgz
 
 # 2. 启动 DSH Web
 dsh web
@@ -53,6 +60,7 @@ dsh web
 ```
 
 该分区位于 **设置 → Antigravity**（与「通用」「模型」同级）。没有独立仪表盘页面：旧的 `/agy` 地址已废弃。
+本兼容分支没有发布到 npm；npm 上的旧版 `dsh-agy@0.4.6` 不包含 DSH 0.3 适配。
 
 
 ### 路径 B：无桌面 / 纯终端环境（CLI 独立使用）
@@ -105,15 +113,16 @@ dsh-agy status                              # 展示 proxy 列（脱敏 host:por
 
 工具栏「刷新」除重载账号列表与用量账本外，还会突破 5 小时/每周配额窗口的 10 分钟 TTL 缓存重新测量——这次强制探测会回报刷新了几个账号，因此点击不会毫无反馈。自动重载仍遵守 TTL，不产生上游调用。
 
-### 路径 C：本地源码开发与调试（Link 模式）
+### 路径 C：本地源码开发与调试（Link 模式，本兼容分支）
 
 ```sh
-git clone https://github.com/chaos-03x/dsh-agy.git
+git clone --branch compat/dsh-0.3.0-rc.4 <本仓库> dsh-agy
 cd dsh-agy && pnpm install && pnpm run build
 dsh plugin --profile web link .
 ```
 
-要求 Node >= 20。
+独立 CLI 要求 Node >= 20.18.1。DSH 0.3 本身要求 Node 24.22.3+（或 26.13.1+）；
+本兼容构建及校验使用 DSH 随附的 Node 24.22.3 / pnpm 11.28.5 完成。
 
 ## 卸载
 

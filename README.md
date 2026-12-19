@@ -7,6 +7,16 @@ Google Antigravity (agy) access for [DeepSeek Harness](https://github.com/deepse
 OAuth authentication, a multi-account pool with automatic 429 rotation, device
 fingerprinting, and both CLI and web management.
 
+> **DSH 0.3 compatibility build — `0.4.6-compat.1`.** This tree adapts upstream
+> `main` (`5a03ffb`) to **DSH 0.3.0-rc.4**: `engines.dsh` and the
+> `@deepseek-ai/dsh-llm` peer range target `^0.3.0-rc.4`. It replaces removed
+> client-runtime wiring with Cordis `Context` and the current client service
+> packages, loads UI primitives from their `/client` entry, owns the removed
+> `useAnchoredPosition` hook locally, and uses DSH 0.3's LLM error vocabulary.
+> **DSH 0.1.x / 0.2.x are not claimed by this compatibility branch** — use
+> upstream `0.4.6` there. The standalone CLI is unchanged; for DSH 0.3, install
+> the prebuilt tarball built from this branch (see below).
+
 > 中文文档：[docs/README_zh.md](docs/README_zh.md)
 
 ## Features
@@ -58,9 +68,9 @@ redacted.
 For users using DeepSeek Harness browser workspace / Web GUI:
 
 ```sh
-# 1. Install plugin into DSH web profile (via dsh CLI, or pnpx/npx if dsh is not in PATH)
-dsh plugin --profile web add dsh-agy
-# or: npx @deepseek-ai/dsh plugin --profile web add dsh-agy
+# 1. Install the prebuilt compatibility tarball into the DSH web profile.
+#    It already contains lib/; no install-time build is needed.
+dsh plugin --profile web add /absolute/path/to/dsh-agy-0.4.6-compat.1.tgz
 
 # 2. Launch DSH Web
 dsh web
@@ -71,6 +81,8 @@ dsh web
 
 The section lives in **Settings → Antigravity** (top-level, alongside General
 and Models). There is no separate dashboard page: the old `/agy` URL is gone.
+This fork is not published to npm; the old npm `dsh-agy@0.4.6` release does not
+contain the DSH 0.3 adaptation.
 
 ### Path B: Headless / Terminal Only (Standalone CLI)
 
@@ -123,15 +135,17 @@ Settings → Antigravity → account detail shows a Proxy row `[input] [Save][Cl
 
 The toolbar's `Refresh` reloads the account list and usage ledger, and additionally re-measures the 5h/weekly quota windows past their 10-minute TTL cache — that forced probe reports how many accounts it refreshed, so a click is never silent. Automatic reloads respect the TTL and spend no upstream call.
 
-### Path C: Local Development & Link
+### Path C: Local Development & Link (this compatibility branch)
 
 ```sh
-git clone https://github.com/chaos-03x/dsh-agy.git
+git clone --branch compat/dsh-0.3.0-rc.4 <this-repository> dsh-agy
 cd dsh-agy && pnpm install && pnpm run build
 dsh plugin --profile web link .
 ```
 
-Requires Node >= 22.
+The standalone CLI requires Node >= 20.18.1. DSH 0.3 itself requires Node
+24.22.3+ (or 26.13.1+); the compatibility build and its checks were run with
+the bundled Node 24.22.3 / pnpm 11.28.5.
 
 ## Uninstall
 

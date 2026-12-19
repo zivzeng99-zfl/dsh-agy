@@ -167,6 +167,18 @@ const UPSTREAM_ERROR_CODE = 'UPSTREAM'
 /** First-class DSH retryable code: the default retry policy honors SERVER (5xx), not UPSTREAM. */
 const SERVER_ERROR_CODE = 'SERVER'
 
+/**
+ * Build the plugin's terminal UPSTREAM failure.
+ *
+ * DSH 0.3 narrowed `LlmError`'s constructor to its built-in retry taxonomy and
+ * dropped UPSTREAM. `fromFailure` is the supported provider escape hatch: it
+ * keeps a non-empty provider code intact (and therefore keeps this failure
+ * terminal) while still returning a real `LlmError` with validated facts/cause.
+ */
+function upstreamError(message: string, options?: ErrorOptions): LlmError {
+  return LlmError.fromFailure({ message, code: UPSTREAM_ERROR_CODE }, options)
+}
+
 /** Abort-aware delay helper for transient stream retries. */
 async function sleepWithSignal(ms: number, signal?: AbortSignal): Promise<void> {
   if (signal?.aborted) {
@@ -445,7 +457,7 @@ export class AgyAdapter extends LlmAdapter {
     if (!session) {
       throw new LlmError(
         'No agy account configured — run `dsh-agy login` to authenticate.',
-        'NO_CREDENTIAL',
+        'MISSING_CREDENTIAL',
       )
     }
 
@@ -633,14 +645,13 @@ export class AgyAdapter extends LlmAdapter {
             },
           )
         }
-        throw new LlmError(
+        throw upstreamError(
           `agy upstream error (${response.status}): ${classified.message ?? ''}`,
-          UPSTREAM_ERROR_CODE,
         )
       }
 
       if (!response.body) {
-        throw new LlmError('agy stream returned no body', UPSTREAM_ERROR_CODE)
+        throw upstreamError('agy stream returned no body')
       }
 
       // Buffer stream chunks while reasoning or tool calls accumulate. If
@@ -830,9 +841,8 @@ export class AgyAdapter extends LlmAdapter {
         // here would replay a partially-delivered turn. The account-level report
         // above already absorbs the transient case by cooling/rotating. The cause
         // code is still surfaced so the socket failure is legible in session events.
-        throw new LlmError(
+        throw upstreamError(
           error instanceof Error ? describeFetchError(error) : 'agy stream parse failed',
-          UPSTREAM_ERROR_CODE,
           { cause: error },
         )
       }

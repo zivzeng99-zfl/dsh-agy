@@ -4,8 +4,9 @@
  * Shows the tightest of the active account's tracked windows, and opens the
  * window breakdown floating card on hover or click.
  *
- * Built with DSH native UI primitives (Button, Tag, StateDot, useAnchoredPosition,
- * useDismissOnOutsidePointer) and semantic design tokens (--dsw-*).
+ * Built with DSH native UI primitives (Button, Tag, StateDot,
+ * useDismissOnOutsidePointer), a local anchor-position hook for the primitive
+ * this plugin used that DSH 0.3 removed, and semantic design tokens (--dsw-*).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -14,10 +15,10 @@ import {
   Button,
   StateDot,
   Tag,
-  useAnchoredPosition,
   useDismissOnOutsidePointer,
-} from '@deepseek-ai/dsh-client-ui-primitives'
-import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { StateDotState } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useAnchoredPosition } from './use-anchored-position.ts'
 import { h } from './element.ts'
 import { aliasVar, installAgyStyles } from './styles.ts'
 import {
