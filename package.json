@@ -8,7 +8,11 @@
   "author": "chaos-03x <73626814+chaos-03x@users.noreply.github.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chaos-03x/dsh-agy.git"
+    "url": "git+https://github.com/zivzeng99-zfl/dsh-agy.git"
+  },
+  "homepage": "https://github.com/zivzeng99-zfl/dsh-agy#readme",
+  "bugs": {
+    "url": "https://github.com/zivzeng99-zfl/dsh-agy/issues"
   },
   "bin": {
     "dsh-agy": "bin/dsh-agy.js"

@@ -1,14 +1,12 @@
 # dsh-agy
 
-[![CI](https://github.com/chaos-03x/dsh-agy/actions/workflows/ci.yml/badge.svg)](https://github.com/chaos-03x/dsh-agy/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/dsh-agy)](https://www.npmjs.com/package/dsh-agy)
-
 Google Antigravity (agy) access for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness):
 OAuth authentication, a multi-account pool with automatic 429 rotation, device
 fingerprinting, and both CLI and web management.
 
-> **DSH 0.3 compatibility build — `0.4.6-compat.1`.** This tree adapts upstream
-> `main` (`5a03ffb`) to **DSH 0.3.0-rc.4**: `engines.dsh` and the
+> **DSH 0.3 compatibility build — `0.4.6-compat.1`.** This fork adapts
+> [chaos-03x/dsh-agy](https://github.com/chaos-03x/dsh-agy) `main` (`5a03ffb`) to
+> **DSH 0.3.0-rc.4**: `engines.dsh` and the
 > `@deepseek-ai/dsh-llm` peer range target `^0.3.0-rc.4`. It replaces removed
 > client-runtime wiring with Cordis `Context` and the current client service
 > packages, loads UI primitives from their `/client` entry, owns the removed
@@ -138,7 +136,7 @@ The toolbar's `Refresh` reloads the account list and usage ledger, and additiona
 ### Path C: Local Development & Link (this compatibility branch)
 
 ```sh
-git clone --branch compat/dsh-0.3.0-rc.4 <this-repository> dsh-agy
+git clone https://github.com/zivzeng99-zfl/dsh-agy.git
 cd dsh-agy && pnpm install && pnpm run build
 dsh plugin --profile web link .
 ```

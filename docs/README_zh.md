@@ -1,12 +1,9 @@
 # dsh-agy（中文文档）
 
-[![CI](https://github.com/chaos-03x/dsh-agy/actions/workflows/ci.yml/badge.svg)](https://github.com/chaos-03x/dsh-agy/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/dsh-agy)](https://www.npmjs.com/package/dsh-agy)
-
 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 提供 Google Antigravity (agy) 接入：
 OAuth 认证、多账号池 + 自动 429 轮换、设备指纹伪装，以及 CLI 与 Web 双管理入口。
 
-> **DSH 0.3 兼容构建 —— `0.4.6-compat.1`。** 本分支把上游 `main`（`5a03ffb`）适配到 **DSH 0.3.0-rc.4**：
+> **DSH 0.3 兼容构建 —— `0.4.6-compat.1`。** 本仓库把 [chaos-03x/dsh-agy](https://github.com/chaos-03x/dsh-agy) 的 `main`（`5a03ffb`）适配到 **DSH 0.3.0-rc.4**：
 > `engines.dsh` 与 `@deepseek-ai/dsh-llm` peer 范围均声明 `^0.3.0-rc.4`。移除了已下线的
 > `dsh-client-runtime` 接入，改用 Cordis `Context` 和当前客户端服务包；UI primitives 改从
 > `/client` 入口加载；DSH 0.3 移除的 `useAnchoredPosition` 改由插件本地实现；错误码使用
@@ -116,7 +113,7 @@ dsh-agy status                              # 展示 proxy 列（脱敏 host:por
 ### 路径 C：本地源码开发与调试（Link 模式，本兼容分支）
 
 ```sh
-git clone --branch compat/dsh-0.3.0-rc.4 <本仓库> dsh-agy
+git clone https://github.com/zivzeng99-zfl/dsh-agy.git
 cd dsh-agy && pnpm install && pnpm run build
 dsh plugin --profile web link .
 ```
