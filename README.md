@@ -15,7 +15,90 @@ fingerprinting, and both CLI and web management.
 > upstream `0.4.6` there. The standalone CLI is unchanged; for DSH 0.3, install
 > the prebuilt tarball built from this branch (see below).
 
-> 中文文档：[docs/README_zh.md](docs/README_zh.md)
+> 主要用法是 **DeepSeek Harness 桌面客户端（DSH Desktop）**。中文详细步骤见
+> [docs/README_zh.md](docs/README_zh.md#在-deepseek-桌面客户端中使用主要用法)。
+
+## DeepSeek Desktop client usage (primary)
+
+This compatibility fork is intended primarily for the **DeepSeek Harness Desktop
+client (DSH Desktop) on DSH 0.3.0-rc.4**. The Desktop client and `dsh web` load
+different profiles: installing into the `web` profile does **not** add the plugin
+to DSH Desktop. The Desktop client needs the plugin installed in its `desktop`
+profile.
+
+### 1. Install the prebuilt package into DSH Desktop
+
+Use the release tarball. It already contains the built `lib/` files, so no
+compiler or install-time build script is needed.
+
+1. Download
+   [dsh-agy-0.4.6-compat.1.tgz](https://github.com/zivzeng99-zfl/dsh-agy/releases/download/v0.4.6-compat.1/dsh-agy-0.4.6-compat.1.tgz)
+   from the Release page.
+2. In DSH Desktop, click **Plugins** in the left sidebar, then **Add plugin** →
+   **Install a third-party plugin**.
+3. In **Package name or address**, paste the **full local path** of the
+   downloaded file, for example
+   `C:\Users\<you>\Downloads\dsh-agy-0.4.6-compat.1.tgz`, and click **Install**.
+   The same field also accepts the Release `.tgz` URL directly; if GitHub is
+   slow or blocked, the local file is the more reliable choice.
+4. When installation finishes, **fully quit DSH Desktop and reopen it**. On
+   Windows, exit DSH from the tray as well; on macOS, use `Cmd+Q`. The Desktop
+   profile applies an installed or moved package at startup, so closing only
+   the Settings dialog is not enough.
+
+If `dsh` is on your `PATH`, the equivalent terminal command is:
+
+```sh
+dsh plugin --profile desktop add "C:\Users\<you>\Downloads\dsh-agy-0.4.6-compat.1.tgz"
+```
+
+Use `--profile desktop`, not `--profile web`, for DSH Desktop.
+
+### 2. Sign in to Antigravity
+
+1. In DSH Desktop, open **More → Settings** at the bottom-left (or press
+   `Ctrl+Alt+,` on Windows), then select **Antigravity** in Settings navigation.
+   It is a top-level section alongside General and Models.
+2. On the **Accounts** tab, click **Sign in** (Chinese UI: **登录**). Finish
+   Google's official OAuth flow in the browser opened for you. Keep DSH running
+   until the local callback completes.
+3. After authorization, your account appears in the Antigravity → Accounts
+   list. Use **Refresh** to reload accounts and quota readings.
+
+### 3. Choose a model and chat
+
+1. Return to a chat and click **Select model** at the right of the composer.
+2. Under the **Antigravity (agy)** group, choose the model you want, then send
+   your message normally. The list you see depends on your account; choose a
+   model from that group so the request goes through the `agy` provider.
+3. DSH still owns sessions, tools, and permissions. The result is streamed back
+   into the current DeepSeek Desktop conversation.
+4. Optional management lives in **Settings → Antigravity**:
+   - **Accounts**: login, active account, quota windows, test calls, proxy.
+   - **Models**: hide or show individual Antigravity models in the picker.
+   - **Config**: thinking budgets, multimodal inline cap, and the optional
+     session-header quota badge.
+   - **Usage / Credentials**: local usage statistics and credential import/export.
+
+### 4. Confirm it is working
+
+After the restart, check that:
+
+- **Plugins** lists `dsh-agy` at version `0.4.6-compat.1` with its components
+  running.
+- **Settings** shows the **Antigravity** section.
+- **Select model** shows the **Antigravity (agy)** provider group.
+
+If these are missing, confirm that you installed into the `desktop` profile,
+fully quit and restarted DSH Desktop, and are running the tested DSH
+`0.3.0-rc.4` release.
+
+### 5. Update or uninstall in DSH Desktop
+
+- **Update**: in **Plugins → dsh-agy**, uninstall the old package first, then
+  add the new Release tarball and fully restart DSH Desktop.
+- **Uninstall**: use **Plugins → dsh-agy → Uninstall**, then restart. Account
+  data cleanup is optional and described under [Uninstall](#uninstall).
 
 ## Features
 
@@ -59,11 +142,12 @@ redacted.
 | **Limits** — 5-hour and weekly windows | **Usage** — cumulative, per-model and per-account |
 | ![limits](https://raw.githubusercontent.com/chaos-03x/dsh-agy/main/assets/en_limits.png) | ![usage](https://raw.githubusercontent.com/chaos-03x/dsh-agy/main/assets/en_usage.png) |
 
-## Quickstart
+## Other installation options
 
-### Path A: DSH Web GUI Users (Recommended — 100% Web UI, zero CLI commands)
+### Path A: DSH Web profile (optional — for `dsh web` in a browser)
 
-For users using DeepSeek Harness browser workspace / Web GUI:
+Desktop-client users should follow [DeepSeek Desktop client usage](#deepseek-desktop-client-usage-primary).
+Only the `dsh web` browser server uses the `web` profile:
 
 ```sh
 # 1. Install the prebuilt compatibility tarball into the DSH web profile.
@@ -73,7 +157,7 @@ dsh plugin --profile web add /absolute/path/to/dsh-agy-0.4.6-compat.1.tgz
 # 2. Launch DSH Web
 dsh web
 
-# 3. Open Settings → Antigravity, then click "登录" (Login) in that section
+# 3. Open Settings → Antigravity, then click "Sign in" (登录) in that section
 # Complete OAuth authorization, and start using the agy provider
 ```
 
@@ -148,7 +232,10 @@ the bundled Node 24.22.3 / pnpm 11.28.5.
 ## Uninstall
 
 ```sh
-# 1. Remove the DSH plugin from a profile
+# 1. Remove the DSH plugin from the profile that has it installed.
+#    Desktop client: preferably use Plugins → dsh-agy → Uninstall, then restart.
+dsh plugin --profile desktop remove dsh-agy
+# If you also installed it into the separate dsh web profile:
 dsh plugin --profile web remove dsh-agy
 
 # 2. Uninstall the CLI

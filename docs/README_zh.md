@@ -12,6 +12,68 @@ OAuth 认证、多账号池 + 自动 429 轮换、设备指纹伪装，以及 CL
 
 > English: [README.md](../README.md)
 
+## 在 DeepSeek 桌面客户端中使用（主要用法）
+
+本兼容分支主要面向 **DeepSeek Harness 桌面客户端（DSH Desktop）0.3.0-rc.4**。
+桌面客户端和 `dsh web` 读取的是不同 profile：只安装到 `web` 时，桌面客户端里不会出现这个插件。
+在 DeepSeek 客户端中使用，需要把它安装到 `desktop` profile。
+
+### 1. 把预构建包安装到 DSH Desktop
+
+请使用 Release 里的 tarball。它已经包含构建好的 `lib/`，不需要本机安装编译器，也不需要允许安装脚本。
+
+1. 打开 [v0.4.6-compat.1 Release](https://github.com/zivzeng99-zfl/dsh-agy/releases/tag/v0.4.6-compat.1)，下载
+   [dsh-agy-0.4.6-compat.1.tgz](https://github.com/zivzeng99-zfl/dsh-agy/releases/download/v0.4.6-compat.1/dsh-agy-0.4.6-compat.1.tgz)。
+2. 打开 DSH Desktop，点击左侧 **插件（Plugins）** → **添加插件（Add plugin）** → **安装第三方插件（Install a third-party plugin）**。
+3. 在 **包名或地址（Package name or address）** 中粘贴下载文件的**完整本地路径**，例如
+   `C:\Users\<你的用户名>\Downloads\dsh-agy-0.4.6-compat.1.tgz`，然后点击 **安装（Install）** 并确认。
+   该输入框也支持直接填 Release 的 `.tgz` 下载直链；如果 GitHub 下载较慢或无法访问，用本地文件更稳妥。
+4. 安装完成后，**完全退出 DeepSeek Harness Desktop 再重新打开**。Windows 请在系统托盘退出 DSH，macOS 使用 `Cmd+Q`。
+   桌面客户端在启动时加载新安装或更换位置的插件包，只关闭设置面板不够。
+
+如果本机已经把 `dsh` 加进 `PATH`，也可以在终端执行等价命令：
+
+```sh
+dsh plugin --profile desktop add "C:\Users\<你的用户名>\Downloads\dsh-agy-0.4.6-compat.1.tgz"
+```
+
+桌面客户端请用 `--profile desktop`，不要用 `--profile web`。
+
+### 2. 登录 Antigravity 账号
+
+1. 在 DSH Desktop 左下角打开 **更多（More）→ 设置（Settings）**（Windows 也可按 `Ctrl+Alt+,`），
+   然后点击设置左侧的 **Antigravity**。它是与「通用」「模型」同级的顶层分区。
+2. 在 **账号（Accounts）** 页点击右上角的 **登录（Sign in）**。安装插件不会自动登录，请在弹出的浏览器中完成
+   Google 官方 OAuth 授权；过程中保持 DSH 运行，以便本机回调完成。
+3. 授权完成后，账号会出现在 Antigravity → 账号列表里。需要重新读取账号或额度时，点击面板右上角的 **刷新（Refresh）**。
+
+### 3. 选择模型并开始对话
+
+1. 回到对话页，点击输入框右下角的 **选择模型（Select model）**。
+2. 在 **Antigravity (agy)** 分组下选择一个具体模型，然后像平常一样输入并发送消息。
+   模型列表以你账号实际显示的为准；请选择这个分组里的模型，让请求通过插件的 `agy` 提供商发出。
+3. 会话、工具与权限仍由 DSH 管理；Antigravity 的回复会流式返回到当前 DeepSeek Desktop 对话中。
+4. 其他管理功能都在 **设置 → Antigravity**：
+   - **账号**：登录、切换当前账号、查看 5 小时/每周配额窗口、测试调用、配置代理与指纹。
+   - **模型**：把不需要的 Antigravity 模型从模型选择器中隐藏或重新显示。
+   - **配置**：调整思考预算、多模态文件内联上限，以及可选择开启的会话头部配额徽章。
+   - **用量 / 凭据**：查看本地用量统计、导入或导出账号凭据。
+
+### 4. 确认已经生效
+
+重启后应能看到：
+
+- 左侧 **插件** 页面列出 `dsh-agy`，版本为 `0.4.6-compat.1`，组件正在运行。
+- 设置的左侧导航出现 **Antigravity** 分区。
+- 模型选择器出现 **Antigravity (agy)** 分组。
+
+如果没看到，请依次确认：安装的是 `desktop` profile、已经**完全退出并重启** DSH Desktop、DSH 版本为本次适配并实测的 `0.3.0-rc.4`。
+
+### 5. 在 DSH Desktop 中更新或卸载
+
+- **更新**：进入 **插件 → dsh-agy**，先卸载旧包，再添加新版本的 Release tarball，最后完全重启 DSH Desktop。
+- **卸载**：进入 **插件 → dsh-agy → 卸载（Uninstall）**，然后重启。账号数据的可选清理见下文[卸载](#卸载)一节。
+
 
 ## 功能
 
@@ -38,22 +100,23 @@ DSH 设置内的 Antigravity 分区。账号邮箱与项目名已打码。
 | **限额** —— 5 小时与每周窗口 | **用量** —— 累计、按模型、按账号 |
 | ![限额](https://raw.githubusercontent.com/chaos-03x/dsh-agy/main/assets/zh_limits.png) | ![用量](https://raw.githubusercontent.com/chaos-03x/dsh-agy/main/assets/zh_usage.png) |
 
-## 快速开始
+## 其他安装方式
 
-### 路径 A：DSH Web 用户（推荐：全流程纯 Web UI，0 CLI 命令）
+### 路径 A：DSH Web profile（可选，仅用于浏览器里的 `dsh web`）
 
-适用于使用 DeepSeek Harness 桌面/浏览器工作台的用户：
+DSH Desktop 用户请直接看上面的[在 DeepSeek 桌面客户端中使用](#在-deepseek-桌面客户端中使用主要用法)。
+只有运行 `dsh web` 的浏览器界面才使用 `web` profile：
 
 ```sh
-# 1. 向 DSH web profile 安装本分支打好的兼容 tarball
+# 1. 向 DSH web profile 安装本分支打好的兼容 tarball（可选）
 #    包内已含 lib/，安装时无需再执行构建脚本
 dsh plugin --profile web add /absolute/path/to/dsh-agy-0.4.6-compat.1.tgz
 
 # 2. 启动 DSH Web
 dsh web
 
-# 3. 打开 设置 → Antigravity，点击该分区内的「登录」
-# 点击【Google 账号登录】，完成授权后即刻在 DSH 中直接调用 agy provider
+# 3. 打开 设置 → Antigravity，点击该分区内的「登录 / Sign in」
+# 完成 Google 授权后，在模型选择器的 Antigravity (agy) 分组中选择模型
 ```
 
 该分区位于 **设置 → Antigravity**（与「通用」「模型」同级）。没有独立仪表盘页面：旧的 `/agy` 地址已废弃。
@@ -124,7 +187,10 @@ dsh plugin --profile web link .
 ## 卸载
 
 ```sh
-# 1. 从 profile 移除 DSH 插件
+# 1. 从已安装该插件的 profile 移除 DSH 插件
+#    DSH Desktop 建议直接在 插件 → dsh-agy → 卸载，然后重启客户端
+dsh plugin --profile desktop remove dsh-agy
+# 如果也装进了独立的 dsh web profile，可再执行：
 dsh plugin --profile web remove dsh-agy
 
 # 2. 卸载 CLI
